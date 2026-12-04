@@ -110,6 +110,9 @@ jobs:
         if [ ${{ env.DISABLE_FST }} = true ]; then
             sed -i "s/CONFIG_CC_STACKPROTECTOR_STRONG=y/# CONFIG_CC_STACKPROTECTOR_STRONG is not set/g" arch/${{ env.ARCH }}/configs/${{ env.KERNEL_CONFIG }}
         fi
+        # fix: clang-r383902b vdso32 link error on crux (4.14)
+        sed -i 's/CONFIG_COMPAT_VDSO=y/# CONFIG_COMPAT_VDSO is not set/' arch/${{ env.ARCH }}/configs/${{ env.KERNEL_CONFIG }}
+        echo "# CONFIG_COMPAT_VDSO is not set" >> arch/${{ env.ARCH }}/configs/${{ env.KERNEL_CONFIG }}
         
     - name: Setup LXC
       if: env.ENABLE_LXC == 'true'
