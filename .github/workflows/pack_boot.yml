@@ -11,38 +11,32 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq aria2 unzip file
 
-      - name: Download stock ROM zip (aria2 16 threads)
+      - name: Download fastboot tgz (aria2 16 threads)
         run: |
           cd "$GITHUB_WORKSPACE"
           aria2c -x16 -s16 -k1M --file-allocation=none --log-level=warn \
             -U "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36" \
             --referer="https://xiaomirom.com/" \
-            -o stock.zip \
-            "https://cdnorg.d.miui.com/V13.0.1.0.RFXCNXM/miui_CRUX_V13.0.1.0.RFXCNXM_69193b67c0_11.0.zip"
-          ls -la stock.zip
+            -o stock.tgz \
+            "https://cdnorg.d.miui.com/V13.0.1.0.RFXCNXM/crux_images_V13.0.1.0.RFXCNXM_20220402.0000.00_11.0_cn_fdcbae7b88.tgz"
+          ls -la stock.tgz
 
-      - name: Extract payload.bin
+      - name: List tarball
         run: |
           cd "$GITHUB_WORKSPACE"
-          unzip -o -q stock.zip payload.bin
-          ls -la payload.bin
-
-      - name: Install payload-dumper-go
-        run: |
-          cd "$GITHUB_WORKSPACE"
-          wget -q -O pd.tar.gz "https://github.com/ssut/payload-dumper-go/releases/download/2.1.0/payload-dumper-go_2.1.0_linux_amd64.tar.gz"
-          tar xzf pd.tar.gz
-          sudo install -m 0755 payload-dumper-go /usr/local/bin/payload-dumper-go
+          tar -tzf stock.tgz | grep -iE "boot|vbmeta|dtbo" | head -20
+          echo "--- total entries ---"
+          tar -tzf stock.tgz | wc -l
 
       - name: Extract boot.img
         run: |
           cd "$GITHUB_WORKSPACE"
-          mkdir -p out
-          payload-dumper-go -p boot -o out payload.bin 2>&1 | tail -5
-          ls -la out
-          file out/boot.img
+          tar -xzf stock.tgz --wildcards '*/images/boot.img' -O > boot.img 2>/dev/null || \
+          tar -xzf stock.tgz --wildcards '*/images/boot.img'
+          find . -name 'boot.img' -exec ls -la {} \;
+          file boot.img
 
       - uses: actions/upload-artifact@v4
         with:
           name: crux-stock-boot-img
-          path: out/boot.img
+          path: boot.img
