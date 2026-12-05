@@ -114,6 +114,28 @@ jobs:
         sed -i 's/CONFIG_COMPAT_VDSO=y/# CONFIG_COMPAT_VDSO is not set/' arch/${{ env.ARCH }}/configs/${{ env.KERNEL_CONFIG }}
         echo "# CONFIG_COMPAT_VDSO is not set" >> arch/${{ env.ARCH }}/configs/${{ env.KERNEL_CONFIG }}
         
+    - name: Inject ksuinit initramfs (UAPI6 auto ksud)
+      run: |
+        set -e
+        cd $GITHUB_WORKSPACE/kernel_workspace/android-kernel
+        wget -q -O /tmp/ksuinit https://github.com/SukiSU-Nova/SukiSU-Nova/releases/download/v3.0.0/ksuinit-aarch64
+        python3 - <<'PYEOF'
+import gzip
+data=open('/tmp/ksuinit','rb').read()
+name=b'init\x00'
+hdr=b'070701'+b''.join(b'%08X'%v for v in [1,0o100755,0,0,1,0,len(data),0,0,0,0,len(name),0])
+out=hdr+name
+out+=b'\x00'*((4-len(out)%4)%4)+data
+out+=b'\x00'*((4-len(out)%4)%4)
+tr=b'070701'+b''.join(b'%08X'%v for v in [0,0,0,0,1,0,0,0,0,0,0,11,0])+b'TRAILER!!!\x00'
+tr+=b'\x00'*((4-len(tr)%4)%4)
+open('ksuinit.cpio.gz','wb').write(gzip.compress(out+tr))
+print('initramfs built')
+PYEOF
+        echo 'CONFIG_INITRAMFS_SOURCE="ksuinit.cpio.gz"' >> arch/${{ env.ARCH }}/configs/${{ env.KERNEL_CONFIG }}
+        echo "CONFIG_INITRAMFS_COMPRESSION_GZIP=y" >> arch/${{ env.ARCH }}/configs/${{ env.KERNEL_CONFIG }}
+        echo "CONFIG_INITRAMFS_IGNORE_SKIP_FLAG=y" >> arch/${{ env.ARCH }}/configs/${{ env.KERNEL_CONFIG }}
+        
     - name: Setup LXC
       if: env.ENABLE_LXC == 'true'
       run: |
