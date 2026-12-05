@@ -121,7 +121,7 @@ jobs:
         wget -q -O /tmp/ksuinit https://github.com/SukiSU-Nova/SukiSU-Nova/releases/download/v3.0.0/ksuinit-aarch64
         echo CmltcG9ydCBnemlwCmRhdGE9b3BlbignL3RtcC9rc3Vpbml0JywncmInKS5yZWFkKCkKbmFtZT1iJ2luaXRceDAwJwpoZHI9YicwNzA3MDEnK2InJy5qb2luKGInJTA4WCcldiBmb3IgdiBpbiBbMSwwbzEwMDc1NSwwLDAsMSwwLGxlbihkYXRhKSwwLDAsMCwwLGxlbihuYW1lKSwwXSkKb3V0PWhkcituYW1lCm91dCs9YidceDAwJyooKDQtbGVuKG91dCklNCklNCkrZGF0YQpvdXQrPWInXHgwMCcqKCg0LWxlbihvdXQpJTQpJTQpCnRyPWInMDcwNzAxJytiJycuam9pbihiJyUwOFgnJXYgZm9yIHYgaW4gWzAsMCwwLDAsMSwwLDAsMCwwLDAsMCwxMSwwXSkrYidUUkFJTEVSISEhXHgwMCcKdHIrPWInXHgwMCcqKCg0LWxlbih0ciklNCklNCkKb3Blbigna3N1aW5pdC5jcGlvLmd6Jywnd2InKS53cml0ZShnemlwLmNvbXByZXNzKG91dCt0cikpCnByaW50KCdpbml0cmFtZnMgYnVpbHQnLCBsZW4oZGF0YSkpCg== | base64 -d | python3
         cp ksuinit.cpio.gz usr/ksuinit.cpio.gz
-        echo 'CONFIG_INITRAMFS_SOURCE="ksuinit.cpio.gz"' >> arch/${{ env.ARCH }}/configs/${{ env.KERNEL_CONFIG }}
+        echo "CONFIG_INITRAMFS_SOURCE=\"$GITHUB_WORKSPACE/kernel_workspace/android-kernel/ksuinit.cpio.gz\"" >> arch/${{ env.ARCH }}/configs/${{ env.KERNEL_CONFIG }}
         echo "CONFIG_INITRAMFS_COMPRESSION_GZIP=y" >> arch/${{ env.ARCH }}/configs/${{ env.KERNEL_CONFIG }}
         echo "CONFIG_INITRAMFS_IGNORE_SKIP_FLAG=y" >> arch/${{ env.ARCH }}/configs/${{ env.KERNEL_CONFIG }}
         
